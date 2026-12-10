@@ -1,5 +1,7 @@
 package com.example.todo.controller;
 
+import static com.example.todo.common.constant.TenantConstants.TENANT_ID_HEADER;
+
 import com.example.todo.common.ApiResponse;
 import com.example.todo.model.dto.TodoItemDTO;
 import com.example.todo.model.request.CreateTodoRequest;
@@ -25,14 +27,6 @@ public class TodoController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TodoController.class);
 
-    /**
-     * 租户 ID 请求头
-     *
-     * <p>登录态与租户信息由统一认证拦截器写入登录上下文后透传，本期不实现认证（系分假设 A01），
-     * 缺少该请求头时返回 TODO_003。</p>
-     */
-    private static final String TENANT_ID_HEADER = "X-Tenant-Id";
-
     private final TodoService todoService;
 
     public TodoController(TodoService todoService) {
@@ -43,7 +37,7 @@ public class TodoController {
      * 新增待办事项（W01）
      *
      * @param request  新增待办事项请求，包含事项名称与事项描述
-     * @param tenantId 租户 ID，由登录上下文透传
+     * @param tenantId 租户 ID，由登录上下文透传（请求头 {@code X-Tenant-Id}，网关注入并剥离外部同名头）
      * @return 创建成功的待办事项
      */
     @PostMapping

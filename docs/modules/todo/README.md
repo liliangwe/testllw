@@ -19,6 +19,8 @@
 | `CreateTodoRequest` | 入参对象：`name`（必填，≤200）/ `description`（选填，≤2000） |
 | `ApiResponse` | 统一出参结构 `{code, msg, data}` |
 | `TodoErrorCode` | 模块错误码与提示信息常量 |
+| `TenantConstants` | 租户上下文常量：请求头名 `X-Tenant-Id`，供接入层与异常处理共用 |
+| `MybatisConfig` | MyBatis 配置，扫描 `dao.mapper` 下的数据访问接口（切片测试可按需隔离） |
 | `BusinessException` / `GlobalExceptionHandler` | 业务异常与全局异常转换 |
 
 ## 依赖
