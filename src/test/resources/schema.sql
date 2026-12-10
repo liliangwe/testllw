@@ -4,7 +4,7 @@ DROP TABLE IF EXISTS todo_item;
 CREATE TABLE todo_item
 (
     id           BIGINT        NOT NULL AUTO_INCREMENT,
-    tenant_id    VARCHAR(32)   NOT NULL,
+    tenant_id    VARCHAR(32)   NOT NULL DEFAULT '',
     name         VARCHAR(200)  NOT NULL,
     description  VARCHAR(2000) DEFAULT NULL,
     gmt_create   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
