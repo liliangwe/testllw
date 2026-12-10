@@ -1,8 +1,8 @@
 # ARCHITECTURE.md
 
 > 项目：待办事项管理系统（todo）
-> 更新日期：2026/10/14
-> 需求来源：`.agents/20261014-目标_帮助用户记录日常待办事项_核心功能/design.md`
+> 更新日期：2026/12/10
+> 需求来源：`.agents/20261210-目标_帮助用户记录日常待办事项_核心功能/design.md`
 
 ## 模块边界与依赖方向
 
@@ -43,11 +43,11 @@ application.yml < 环境变量（`DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_USERNAM
 CREATE TABLE todo_item
 (
     id           BIGINT        NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-    tenant_id    VARCHAR(32)   NOT NULL COMMENT '租户ID',
+    tenant_id    VARCHAR(32)   NOT NULL DEFAULT '' COMMENT '租户ID，数据隔离维度',
     name         VARCHAR(200)  NOT NULL COMMENT '事项名称',
     description  VARCHAR(2000) DEFAULT NULL COMMENT '事项描述',
     gmt_create   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    gmt_modified DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
+    gmt_modified DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '修改时间，应用生成，数据库默认值兜底',
     PRIMARY KEY (id),
     INDEX idx_todo_item_tenant_id (tenant_id),
     INDEX idx_todo_item_gmt_create (gmt_create)

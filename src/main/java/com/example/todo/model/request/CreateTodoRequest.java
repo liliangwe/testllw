@@ -50,6 +50,7 @@ public class CreateTodoRequest {
 
     @Override
     public String toString() {
-        return "CreateTodoRequest{name='" + name + "', description='" + description + "'}";
+        // 事项描述为自由文本，按系分 5.1 日志规范脱敏输出，禁止打印全文
+        return "CreateTodoRequest{name='" + name + "', description='***'}";
     }
 }

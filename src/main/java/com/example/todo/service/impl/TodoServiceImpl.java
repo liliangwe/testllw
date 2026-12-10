@@ -8,6 +8,7 @@ import com.example.todo.model.dto.TodoItemDTO;
 import com.example.todo.model.request.CreateTodoRequest;
 import com.example.todo.service.TodoService;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +28,9 @@ public class TodoServiceImpl implements TodoService {
 
     /** 待办事项时间字段输出格式 */
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    /** 待办事项时间字段时区，与数据库连接时区保持一致（系分 5.1 / 6.3） */
+    private static final ZoneId ZONE_ASIA_SHANGHAI = ZoneId.of("Asia/Shanghai");
 
     /** 新增成功时的受影响行数 */
     private static final int AFFECTED_ROWS_SUCCESS = 1;
@@ -66,7 +70,7 @@ public class TodoServiceImpl implements TodoService {
      * @return 待办事项数据对象
      */
     private TodoItemDO buildTodoItemDO(CreateTodoRequest request, String tenantId) {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZONE_ASIA_SHANGHAI);
         TodoItemDO todoItemDO = new TodoItemDO();
         todoItemDO.setTenantId(tenantId);
         todoItemDO.setName(request.getName());

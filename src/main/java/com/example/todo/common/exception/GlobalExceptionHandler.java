@@ -1,8 +1,10 @@
 package com.example.todo.common.exception;
 
 import com.example.todo.common.ApiResponse;
+import com.example.todo.common.constant.TenantConstants;
 import com.example.todo.common.constant.TodoErrorCode;
 import com.example.todo.model.request.CreateTodoRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -49,16 +51,18 @@ public class GlobalExceptionHandler {
      * 处理请求体参数校验异常
      *
      * @param e 参数校验异常
+     * @param request 当前 HTTP 请求，用于补充排障上下文
      * @return 错误响应
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Void>> handleMethodArgumentNotValidException(
-            MethodArgumentNotValidException e) {
+            MethodArgumentNotValidException e, HttpServletRequest request) {
         FieldError fieldError = e.getBindingResult().getFieldError();
         String field = fieldError == null ? "" : fieldError.getField();
         String message = fieldError == null ? TodoErrorCode.MSG_PARAM_INVALID : fieldError.getDefaultMessage();
 
-        LOGGER.warn("请求参数校验失败, field:{}, errorMessage:{}", field, message);
+        LOGGER.warn("请求参数校验失败, uri:{}, tenantId:{}, field:{}, errorMessage:{}",
+                request.getRequestURI(), request.getHeader(TenantConstants.TENANT_ID_HEADER), field, message);
         return ResponseEntity.ok(ApiResponse.error(resolveValidationErrorCode(field), message));
     }
 

@@ -1,6 +1,6 @@
 # todo 模块
 
-> 更新日期：2026/10/14
+> 更新日期：2026/12/10
 
 ## 职责
 
@@ -19,6 +19,8 @@
 | `CreateTodoRequest` | 入参对象：`name`（必填，≤200）/ `description`（选填，≤2000） |
 | `ApiResponse` | 统一出参结构 `{code, msg, data}` |
 | `TodoErrorCode` | 模块错误码与提示信息常量 |
+| `TenantConstants` | 租户上下文常量：请求头名 `X-Tenant-Id`，供接入层与异常处理共用 |
+| `MybatisConfig` | MyBatis 配置，扫描 `dao.mapper` 下的数据访问接口（切片测试可按需隔离） |
 | `BusinessException` / `GlobalExceptionHandler` | 业务异常与全局异常转换 |
 
 ## 依赖
@@ -75,11 +77,11 @@
 | 字段名 | 数据类型 | 约束 | 说明 |
 |--------|----------|------|------|
 | id | bigint | PK, 自增, NOT NULL | 系统自增主键 |
-| tenant_id | varchar(32) | NOT NULL, idx_todo_item_tenant_id | 租户 ID |
+| tenant_id | varchar(32) | NOT NULL, DEFAULT '', idx_todo_item_tenant_id | 租户 ID，数据隔离维度 |
 | name | varchar(200) | NOT NULL | 事项名称 |
 | description | varchar(2000) | NULL | 事项描述 |
-| gmt_create | datetime | NOT NULL, idx_todo_item_gmt_create | 创建时间 |
-| gmt_modified | datetime | NOT NULL | 修改时间 |
+| gmt_create | datetime | NOT NULL, DEFAULT CURRENT_TIMESTAMP, idx_todo_item_gmt_create | 创建时间，应用生成 |
+| gmt_modified | datetime | NOT NULL, DEFAULT CURRENT_TIMESTAMP | 修改时间，应用生成 |
 
 ## 错误码
 
@@ -95,11 +97,15 @@
 
 | 规则编号 | 规则描述 | 校验位置 |
 |----------|----------|----------|
-| R01 | 事项名称不能为空 | `CreateTodoRequest`（`@NotBlank`） |
+| R01 | 事项名称不能为空或全空白 | `CreateTodoRequest`（`@NotBlank`） |
 | R02 | 事项名称长度 ≤ 200 字符 | `CreateTodoRequest`（`@Size`） |
-| R03 | 事项描述长度 ≤ 2000 字符 | `CreateTodoRequest`（`@Size`） |
-| R04 | 创建成功后返回完整的待办事项信息 | `TodoServiceImpl.convertToDTO` |
-| R05 | 租户 ID 必须来自登录上下文，缺失时返回 TODO_003 | `TodoServiceImpl.createTodo` |
+| R03 | 事项描述长度 ≤ 2000 字符（允许为空） | `CreateTodoRequest`（`@Size`） |
+| R04 | 租户标识必须存在且非空白，缺失时返回 TODO_003 | `TodoServiceImpl.createTodo` |
+| R05 | 写入影响行数必须为 1，否则返回 TODO_500 | `TodoServiceImpl.createTodo` |
+| R06 | 创建成功后返回 `id`、`name`、`description`、`gmtCreate` | `TodoServiceImpl.convertToDTO` |
+| R07 | 创建时间与修改时间取同一时刻，由应用按 `Asia/Shanghai` 生成 | `TodoServiceImpl.buildTodoItemDO` |
+| R08 | 名称与描述按用户原始输入存储，不自动 trim | `TodoServiceImpl.buildTodoItemDO` |
+| R09 | SQL 使用 `#{}` 预编译参数，禁止拼接 | `TodoItemMapper.xml` |
 
 ## 实现偏差记录
 
