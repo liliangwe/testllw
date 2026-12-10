@@ -14,7 +14,10 @@ import com.example.todo.dao.entity.TodoItemDO;
 import com.example.todo.dao.mapper.TodoItemMapper;
 import com.example.todo.model.dto.TodoItemDTO;
 import com.example.todo.model.request.CreateTodoRequest;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.TimeZone;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -56,6 +59,15 @@ class TodoServiceImplTest {
     /** 与待办事项模块一致的输出时间格式 */
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
+    /** 业务时区名称，与 TodoServiceImpl 及 application.yml 中的时区配置保持一致 */
+    private static final String BUSINESS_TIME_ZONE_NAME = "Asia/Shanghai";
+
+    /** 时间字段断言的容差秒数，用于覆盖测试执行前后的时间漂移 */
+    private static final long TIME_TOLERANCE_SECONDS = 2L;
+
+    /** 测试内固定使用的非业务时区（UTC），用于让回归断言不依赖 CI 的 JVM 默认时区 */
+    private static final String NON_BUSINESS_TIME_ZONE_NAME = "UTC";
+
     @Mock
     private TodoItemMapper todoItemMapper;
 
@@ -96,6 +108,42 @@ class TodoServiceImplTest {
         assertThat(result.getGmtCreate())
                 .as("创建时间应按 yyyy-MM-dd HH:mm:ss 输出")
                 .isEqualTo(DATE_TIME_FORMATTER.format(savedTodoItem.getGmtCreate()));
+    }
+
+    /**
+     * 回归路径：写入的 gmt_create/gmt_modified 必须按业务时区（Asia/Shanghai）生成，
+     * 避免依赖 JVM 默认时区导致库表时间与接口展示时间偏差 8 小时，且两个字段取值一致
+     */
+    @Test
+    void should_generateTimesInBusinessZone_when_createTodo() {
+        // Arrange：显式构造非业务时区的 JVM 环境，使断言与 CI 的默认时区解耦
+        TimeZone originalTimeZone = TimeZone.getDefault();
+        TimeZone.setDefault(TimeZone.getTimeZone(NON_BUSINESS_TIME_ZONE_NAME));
+        try {
+            CreateTodoRequest request = buildRequest();
+            when(todoItemMapper.saveTodoItem(any(TodoItemDO.class))).thenReturn(AFFECTED_ROWS_SUCCESS);
+            LocalDateTime before = LocalDateTime.now(ZoneId.of(BUSINESS_TIME_ZONE_NAME));
+
+            // Act
+            todoService.createTodo(request, TENANT_ID);
+
+            // Assert
+            LocalDateTime after = LocalDateTime.now(ZoneId.of(BUSINESS_TIME_ZONE_NAME));
+            ArgumentCaptor<TodoItemDO> captor = ArgumentCaptor.forClass(TodoItemDO.class);
+            verify(todoItemMapper, times(1)).saveTodoItem(captor.capture());
+            TodoItemDO savedTodoItem = captor.getValue();
+            assertThat(savedTodoItem.getGmtModified())
+                    .as("gmt_modified 应与 gmt_create 取值一致")
+                    .isEqualTo(savedTodoItem.getGmtCreate());
+            assertThat(savedTodoItem.getGmtCreate())
+                    .as("gmt_create 应落在测试执行前后 %s 秒的容差区间内（业务时区 %s）",
+                            TIME_TOLERANCE_SECONDS, BUSINESS_TIME_ZONE_NAME)
+                    .isBetween(before.minusSeconds(TIME_TOLERANCE_SECONDS),
+                            after.plusSeconds(TIME_TOLERANCE_SECONDS));
+        } finally {
+            // 恢复 JVM 默认时区，避免影响同一 JVM 中的其他测试
+            TimeZone.setDefault(originalTimeZone);
+        }
     }
 
     /**
