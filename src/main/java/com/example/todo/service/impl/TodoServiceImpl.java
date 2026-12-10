@@ -8,6 +8,7 @@ import com.example.todo.model.dto.TodoItemDTO;
 import com.example.todo.model.request.CreateTodoRequest;
 import com.example.todo.service.TodoService;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +28,15 @@ public class TodoServiceImpl implements TodoService {
 
     /** 待办事项时间字段输出格式 */
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    /**
+     * 业务时区名称，与 application.yml 中 JDBC 连接的 serverTimezone=Asia/Shanghai
+     * 以及 Jackson 的 time-zone=GMT+8 保持一致，避免库表时间与接口展示时间出现偏差
+     */
+    private static final String BUSINESS_TIME_ZONE_NAME = "Asia/Shanghai";
+
+    /** 业务时区，所有业务时间字段统一按该时区生成，禁止隐式依赖 JVM 默认时区 */
+    private static final ZoneId BUSINESS_TIME_ZONE_ID = ZoneId.of(BUSINESS_TIME_ZONE_NAME);
 
     /** 新增成功时的受影响行数 */
     private static final int AFFECTED_ROWS_SUCCESS = 1;
@@ -66,7 +76,8 @@ public class TodoServiceImpl implements TodoService {
      * @return 待办事项数据对象
      */
     private TodoItemDO buildTodoItemDO(CreateTodoRequest request, String tenantId) {
-        LocalDateTime now = LocalDateTime.now();
+        // 显式使用业务时区生成时间，保证 gmt_create/gmt_modified 与库表时区、接口展示时区一致
+        LocalDateTime now = LocalDateTime.now(BUSINESS_TIME_ZONE_ID);
         TodoItemDO todoItemDO = new TodoItemDO();
         todoItemDO.setTenantId(tenantId);
         todoItemDO.setName(request.getName());
