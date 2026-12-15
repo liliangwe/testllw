@@ -99,7 +99,7 @@ public class GlobalExceptionHandler {
      */
     private String resolveValidationErrorCode(String field) {
         return CreateTodoRequest.FIELD_NAME.equals(field)
-                ? TodoErrorCode.PARAM_NAME_INVALID
-                : TodoErrorCode.PARAM_DESCRIPTION_INVALID;
+                ? TodoErrorCode.NAME_INVALID
+                : TodoErrorCode.DESCRIPTION_INVALID;
     }
 }
