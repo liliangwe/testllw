@@ -3,6 +3,7 @@ package com.example.todo.common.exception;
 import com.example.todo.common.ApiResponse;
 import com.example.todo.common.constant.TodoErrorCode;
 import com.example.todo.model.request.CreateTodoRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -27,6 +28,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    /** 租户 ID 请求头，用于记录请求体解析失败日志的排查上下文 */
+    private static final String TENANT_ID_HEADER = "X-Tenant-Id";
 
     /**
      * 处理业务异常
@@ -79,13 +83,15 @@ public class GlobalExceptionHandler {
     /**
      * 处理请求体缺失或 JSON 解析失败异常
      *
-     * @param e 请求体解析异常
+     * @param e       请求体解析异常
+     * @param request 当前 HTTP 请求，用于记录排查上下文
      * @return 错误响应
      */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiResponse<Void>> handleHttpMessageNotReadableException(
-            HttpMessageNotReadableException e) {
-        LOGGER.warn("请求体解析失败, errorMessage:{}", e.getMessage());
+            HttpMessageNotReadableException e, HttpServletRequest request) {
+        LOGGER.warn("请求体解析失败, method:{}, uri:{}, tenantId:{}, errorMessage:{}",
+                request.getMethod(), request.getRequestURI(), request.getHeader(TENANT_ID_HEADER), e.getMessage());
         return ResponseEntity.ok(ApiResponse.error(TodoErrorCode.PARAM_NAME_INVALID,
                 TodoErrorCode.MSG_PARAM_INVALID));
     }

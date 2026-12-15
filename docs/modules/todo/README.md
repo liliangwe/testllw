@@ -12,7 +12,7 @@
 | 类 | 职责 |
 |----|------|
 | `TodoController` | oneapi 接入层，`POST /api/todo`，执行 R01/R02 参数校验并透传租户 ID |
-| `TodoService` / `TodoServiceImpl` | 业务服务，校验租户信息（R04）、组装实体、持久化、转换出参（R03） |
+| `TodoService` / `TodoServiceImpl` | 业务服务，校验租户信息（R05）、组装实体、持久化、转换出参（R04） |
 | `TodoItemMapper` / `TodoItemMapper.xml` | 数据访问，`saveTodoItem` 新增记录并回填自增主键 |
 | `TodoItemDO` | 数据对象，对应表 `todo_item` |
 | `TodoItemDTO` | 出参对象：`id` / `name` / `description` / `gmtCreate` |
