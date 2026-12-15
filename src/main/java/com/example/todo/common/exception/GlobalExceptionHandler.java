@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -73,6 +74,20 @@ public class GlobalExceptionHandler {
         LOGGER.error("数据库访问异常, errorMessage:{}", e.getMessage(), e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponse.error(TodoErrorCode.SYSTEM_ERROR, TodoErrorCode.MSG_SYSTEM_ERROR));
+    }
+
+    /**
+     * 处理请求体缺失或 JSON 解析失败异常
+     *
+     * @param e 请求体解析异常
+     * @return 错误响应
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiResponse<Void>> handleHttpMessageNotReadableException(
+            HttpMessageNotReadableException e) {
+        LOGGER.warn("请求体解析失败, errorMessage:{}", e.getMessage());
+        return ResponseEntity.ok(ApiResponse.error(TodoErrorCode.PARAM_NAME_INVALID,
+                TodoErrorCode.MSG_PARAM_INVALID));
     }
 
     /**

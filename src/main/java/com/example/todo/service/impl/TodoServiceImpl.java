@@ -12,6 +12,7 @@ import java.time.format.DateTimeFormatter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 /**
@@ -38,6 +39,7 @@ public class TodoServiceImpl implements TodoService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public TodoItemDTO createTodo(CreateTodoRequest request, String tenantId) {
         // 业务规则 R04：租户 ID 必须来自登录上下文
         if (!StringUtils.hasText(tenantId)) {
@@ -69,8 +71,12 @@ public class TodoServiceImpl implements TodoService {
         LocalDateTime now = LocalDateTime.now();
         TodoItemDO todoItemDO = new TodoItemDO();
         todoItemDO.setTenantId(tenantId);
-        todoItemDO.setName(request.getName());
-        todoItemDO.setDescription(request.getDescription());
+        // 业务规则 R07：名称与描述去除首尾空白后存储
+        todoItemDO.setName(request.getName().trim());
+        // 业务规则 R06：描述为空时按 null 存储，不做默认值填充
+        String description = request.getDescription();
+        String trimmedDescription = description == null ? null : description.trim();
+        todoItemDO.setDescription(StringUtils.hasLength(trimmedDescription) ? trimmedDescription : null);
         todoItemDO.setGmtCreate(now);
         todoItemDO.setGmtModified(now);
         return todoItemDO;

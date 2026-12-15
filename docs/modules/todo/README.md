@@ -100,6 +100,8 @@
 | R03 | 事项描述长度 ≤ 2000 字符 | `CreateTodoRequest`（`@Size`） |
 | R04 | 创建成功后返回完整的待办事项信息 | `TodoServiceImpl.convertToDTO` |
 | R05 | 租户 ID 必须来自登录上下文，缺失时返回 TODO_003 | `TodoServiceImpl.createTodo` |
+| R06 | 描述为空时按 null 存储，不做默认值填充 | `TodoServiceImpl.buildTodoItemDO` |
+| R07 | 名称与描述去除首尾空白后存储 | `TodoServiceImpl.buildTodoItemDO` |
 
 ## 实现偏差记录
 
