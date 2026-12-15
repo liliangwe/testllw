@@ -14,6 +14,8 @@ import com.example.todo.dao.entity.TodoItemDO;
 import com.example.todo.dao.mapper.TodoItemMapper;
 import com.example.todo.model.dto.TodoItemDTO;
 import com.example.todo.model.request.CreateTodoRequest;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -55,6 +57,9 @@ class TodoServiceImplTest {
 
     /** 与待办事项模块一致的输出时间格式 */
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    /** 业务写入时区，与数据库及接口输出口径保持一致 */
+    private static final ZoneId BUSINESS_ZONE_ID = ZoneId.of("Asia/Shanghai");
 
     @Mock
     private TodoItemMapper todoItemMapper;
@@ -117,6 +122,28 @@ class TodoServiceImplTest {
         assertThat(captor.getValue().getDescription()).isNull();
         assertThat(result.getDescription()).isNull();
         assertThat(result.getName()).isEqualTo(NAME);
+    }
+
+    /**
+     * 时间口径：写入的创建/修改时间应使用业务时区，不受 JVM 默认时区影响
+     */
+    @Test
+    void should_writeTimeInBusinessZone_when_createTodo() {
+        // Arrange
+        CreateTodoRequest request = buildRequest();
+        when(todoItemMapper.saveTodoItem(any(TodoItemDO.class))).thenReturn(AFFECTED_ROWS_SUCCESS);
+        LocalDateTime before = LocalDateTime.now(BUSINESS_ZONE_ID);
+
+        // Act
+        todoService.createTodo(request, TENANT_ID);
+
+        // Assert
+        LocalDateTime after = LocalDateTime.now(BUSINESS_ZONE_ID);
+        ArgumentCaptor<TodoItemDO> captor = ArgumentCaptor.forClass(TodoItemDO.class);
+        verify(todoItemMapper, times(1)).saveTodoItem(captor.capture());
+        TodoItemDO savedTodoItem = captor.getValue();
+        assertThat(savedTodoItem.getGmtCreate()).isBetween(before, after);
+        assertThat(savedTodoItem.getGmtModified()).isEqualTo(savedTodoItem.getGmtCreate());
     }
 
     /**

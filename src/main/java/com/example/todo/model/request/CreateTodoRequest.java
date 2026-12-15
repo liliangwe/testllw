@@ -14,9 +14,6 @@ public class CreateTodoRequest {
     /** 字段名：事项名称，用于校验失败时映射错误码 */
     public static final String FIELD_NAME = "name";
 
-    /** 字段名：事项描述，用于校验失败时映射错误码 */
-    public static final String FIELD_DESCRIPTION = "description";
-
     /** 事项名称最大长度 */
     private static final int MAX_NAME_LENGTH = 200;
 
