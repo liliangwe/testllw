@@ -8,10 +8,12 @@ import com.example.todo.model.dto.TodoItemDTO;
 import com.example.todo.model.request.CreateTodoRequest;
 import com.example.todo.service.TodoService;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 /**
@@ -28,6 +30,9 @@ public class TodoServiceImpl implements TodoService {
     /** 待办事项时间字段输出格式 */
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
+    /** 业务时区，与数据库连接 serverTimezone 及 Jackson time-zone 配置保持一致 */
+    private static final ZoneId BUSINESS_ZONE_ID = ZoneId.of("Asia/Shanghai");
+
     /** 新增成功时的受影响行数 */
     private static final int AFFECTED_ROWS_SUCCESS = 1;
 
@@ -38,8 +43,9 @@ public class TodoServiceImpl implements TodoService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public TodoItemDTO createTodo(CreateTodoRequest request, String tenantId) {
-        // 业务规则 R04：租户 ID 必须来自登录上下文
+        // 业务规则 R05：租户 ID 必须来自登录上下文
         if (!StringUtils.hasText(tenantId)) {
             throw new BusinessException(TodoErrorCode.TENANT_INFO_MISSING, TodoErrorCode.MSG_TENANT_INFO_MISSING);
         }
@@ -66,11 +72,15 @@ public class TodoServiceImpl implements TodoService {
      * @return 待办事项数据对象
      */
     private TodoItemDO buildTodoItemDO(CreateTodoRequest request, String tenantId) {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(BUSINESS_ZONE_ID);
         TodoItemDO todoItemDO = new TodoItemDO();
         todoItemDO.setTenantId(tenantId);
-        todoItemDO.setName(request.getName());
-        todoItemDO.setDescription(request.getDescription());
+        // 业务规则 R07：名称与描述去除首尾空白后存储
+        todoItemDO.setName(request.getName().trim());
+        // 业务规则 R06：描述为空时按 null 存储，不做默认值填充
+        String description = request.getDescription();
+        String trimmedDescription = description == null ? null : description.trim();
+        todoItemDO.setDescription(StringUtils.hasLength(trimmedDescription) ? trimmedDescription : null);
         todoItemDO.setGmtCreate(now);
         todoItemDO.setGmtModified(now);
         return todoItemDO;

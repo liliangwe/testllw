@@ -65,7 +65,7 @@ class TodoServiceImplTest {
     // ==================== createTodo 测试 ====================
 
     /**
-     * 正常路径：合法请求 + 合法租户，返回完整的待办事项信息（R03）
+     * 正常路径：合法请求 + 合法租户，返回完整的待办事项信息（R04）
      */
     @Test
     void should_returnTodoItemDTO_when_requestIsValid() {
@@ -120,7 +120,28 @@ class TodoServiceImplTest {
     }
 
     /**
-     * 异常路径：租户信息缺失（null/空串/空白串）时抛出 TODO_003，且不写入数据库（R04）
+     * 业务规则 R06/R07：名称与描述去除首尾空白后存储，纯空白描述按 null 存储
+     */
+    @Test
+    void should_trimFieldsAndStoreNullDescription_when_descriptionIsBlank() {
+        // Arrange
+        CreateTodoRequest request = buildRequest();
+        request.setName("  完成系分设计文档  ");
+        request.setDescription("   ");
+        when(todoItemMapper.saveTodoItem(any(TodoItemDO.class))).thenReturn(AFFECTED_ROWS_SUCCESS);
+
+        // Act
+        todoService.createTodo(request, TENANT_ID);
+
+        // Assert
+        ArgumentCaptor<TodoItemDO> captor = ArgumentCaptor.forClass(TodoItemDO.class);
+        verify(todoItemMapper, times(1)).saveTodoItem(captor.capture());
+        assertThat(captor.getValue().getName()).isEqualTo(NAME);
+        assertThat(captor.getValue().getDescription()).isNull();
+    }
+
+    /**
+     * 异常路径：租户信息缺失（null/空串/空白串）时抛出 TODO_003，且不写入数据库（R05）
      *
      * @param tenantId 非法租户 ID
      */

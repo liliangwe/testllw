@@ -25,11 +25,11 @@ public class CreateTodoRequest {
 
     /** 事项名称，必填，最长 200 字符 */
     @NotBlank(message = "事项名称不能为空")
-    @Size(max = MAX_NAME_LENGTH, message = "事项名称长度不能超过200字符")
+    @Size(max = MAX_NAME_LENGTH, message = "事项名称过长")
     private String name;
 
     /** 事项描述，选填，最长 2000 字符 */
-    @Size(max = MAX_DESCRIPTION_LENGTH, message = "事项描述长度不能超过2000字符")
+    @Size(max = MAX_DESCRIPTION_LENGTH, message = "事项描述过长")
     private String description;
 
     public String getName() {

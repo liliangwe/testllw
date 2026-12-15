@@ -12,7 +12,7 @@
 | 类 | 职责 |
 |----|------|
 | `TodoController` | oneapi 接入层，`POST /api/todo`，执行 R01/R02 参数校验并透传租户 ID |
-| `TodoService` / `TodoServiceImpl` | 业务服务，校验租户信息（R04）、组装实体、持久化、转换出参（R03） |
+| `TodoService` / `TodoServiceImpl` | 业务服务，校验租户信息（R05）、组装实体、持久化、转换出参（R04） |
 | `TodoItemMapper` / `TodoItemMapper.xml` | 数据访问，`saveTodoItem` 新增记录并回填自增主键 |
 | `TodoItemDO` | 数据对象，对应表 `todo_item` |
 | `TodoItemDTO` | 出参对象：`id` / `name` / `description` / `gmtCreate` |
@@ -100,6 +100,8 @@
 | R03 | 事项描述长度 ≤ 2000 字符 | `CreateTodoRequest`（`@Size`） |
 | R04 | 创建成功后返回完整的待办事项信息 | `TodoServiceImpl.convertToDTO` |
 | R05 | 租户 ID 必须来自登录上下文，缺失时返回 TODO_003 | `TodoServiceImpl.createTodo` |
+| R06 | 描述为空时按 null 存储，不做默认值填充 | `TodoServiceImpl.buildTodoItemDO` |
+| R07 | 名称与描述去除首尾空白后存储 | `TodoServiceImpl.buildTodoItemDO` |
 
 ## 实现偏差记录
 
