@@ -8,6 +8,7 @@ import com.example.todo.model.dto.TodoItemDTO;
 import com.example.todo.model.request.CreateTodoRequest;
 import com.example.todo.service.TodoService;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +28,9 @@ public class TodoServiceImpl implements TodoService {
 
     /** 待办事项时间字段输出格式 */
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    /** 业务时区，与数据库连接时区（Asia/Shanghai）保持一致 */
+    private static final ZoneId ZONE_ID = ZoneId.of("Asia/Shanghai");
 
     /** 新增成功时的受影响行数 */
     private static final int AFFECTED_ROWS_SUCCESS = 1;
@@ -52,6 +56,12 @@ public class TodoServiceImpl implements TodoService {
             throw new BusinessException(TodoErrorCode.SYSTEM_ERROR, TodoErrorCode.MSG_SYSTEM_ERROR);
         }
 
+        // 业务规则 R05：自增主键回填失败视为落库异常
+        if (todoItemDO.getId() == null) {
+            LOGGER.error("新增待办事项失败, 自增主键未回填, tenantId:{}", tenantId);
+            throw new BusinessException(TodoErrorCode.SYSTEM_ERROR, TodoErrorCode.MSG_SYSTEM_ERROR);
+        }
+
         if (LOGGER.isInfoEnabled()) {
             LOGGER.info("新增待办事项成功, id:{}, tenantId:{}", todoItemDO.getId(), tenantId);
         }
@@ -66,7 +76,7 @@ public class TodoServiceImpl implements TodoService {
      * @return 待办事项数据对象
      */
     private TodoItemDO buildTodoItemDO(CreateTodoRequest request, String tenantId) {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZONE_ID);
         TodoItemDO todoItemDO = new TodoItemDO();
         todoItemDO.setTenantId(tenantId);
         todoItemDO.setName(request.getName());

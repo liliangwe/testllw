@@ -106,7 +106,11 @@ class TodoServiceImplTest {
         // Arrange
         CreateTodoRequest request = buildRequest();
         request.setDescription(null);
-        when(todoItemMapper.saveTodoItem(any(TodoItemDO.class))).thenReturn(AFFECTED_ROWS_SUCCESS);
+        when(todoItemMapper.saveTodoItem(any(TodoItemDO.class))).thenAnswer(invocation -> {
+            TodoItemDO todoItemDO = invocation.getArgument(0);
+            todoItemDO.setId(GENERATED_ID);
+            return AFFECTED_ROWS_SUCCESS;
+        });
 
         // Act
         TodoItemDTO result = todoService.createTodo(request, TENANT_ID);
@@ -146,6 +150,21 @@ class TodoServiceImplTest {
         // Arrange
         CreateTodoRequest request = buildRequest();
         when(todoItemMapper.saveTodoItem(any(TodoItemDO.class))).thenReturn(AFFECTED_ROWS_FAILED);
+
+        // Act & Assert
+        assertThatThrownBy(() -> todoService.createTodo(request, TENANT_ID))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("errorCode", TodoErrorCode.SYSTEM_ERROR);
+    }
+
+    /**
+     * 异常路径：自增主键未回填（id 为 null）时视为落库异常，抛出 TODO_500（R05）
+     */
+    @Test
+    void should_throwBusinessException_when_generatedIdIsNotBackfilled() {
+        // Arrange
+        CreateTodoRequest request = buildRequest();
+        when(todoItemMapper.saveTodoItem(any(TodoItemDO.class))).thenReturn(AFFECTED_ROWS_SUCCESS);
 
         // Act & Assert
         assertThatThrownBy(() -> todoService.createTodo(request, TENANT_ID))
