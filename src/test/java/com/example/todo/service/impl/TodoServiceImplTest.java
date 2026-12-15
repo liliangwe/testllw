@@ -65,7 +65,7 @@ class TodoServiceImplTest {
     // ==================== createTodo 测试 ====================
 
     /**
-     * 正常路径：合法请求 + 合法租户，返回完整的待办事项信息（R03）
+     * 正常路径：合法请求 + 合法租户，返回完整的待办事项信息（R04）
      */
     @Test
     void should_returnTodoItemDTO_when_requestIsValid() {
@@ -141,7 +141,7 @@ class TodoServiceImplTest {
     }
 
     /**
-     * 异常路径：租户信息缺失（null/空串/空白串）时抛出 TODO_003，且不写入数据库（R04）
+     * 异常路径：租户信息缺失（null/空串/空白串）时抛出 TODO_003，且不写入数据库（R05）
      *
      * @param tenantId 非法租户 ID
      */

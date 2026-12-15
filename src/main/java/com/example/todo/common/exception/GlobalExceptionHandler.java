@@ -106,15 +106,15 @@ public class GlobalExceptionHandler {
     /**
      * 将校验失败的字段映射为错误码
      *
-     * <p>事项名称（name）校验失败映射 TODO_001，其余字段（当前仅事项描述 description）
-     * 校验失败映射 TODO_002。</p>
+     * <p>事项描述（description）校验失败映射 TODO_002，事项名称（name）及其他未识别字段
+     * （含无字段级错误）统一映射通用参数错误码 TODO_001。</p>
      *
      * @param field 校验失败的字段名
      * @return 错误码
      */
     private String resolveValidationErrorCode(String field) {
-        return CreateTodoRequest.FIELD_NAME.equals(field)
-                ? TodoErrorCode.PARAM_NAME_INVALID
-                : TodoErrorCode.PARAM_DESCRIPTION_INVALID;
+        return CreateTodoRequest.FIELD_DESCRIPTION.equals(field)
+                ? TodoErrorCode.PARAM_DESCRIPTION_INVALID
+                : TodoErrorCode.PARAM_NAME_INVALID;
     }
 }

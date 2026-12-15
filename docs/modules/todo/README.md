@@ -12,7 +12,7 @@
 | 类 | 职责 |
 |----|------|
 | `TodoController` | oneapi 接入层，`POST /api/todo`，执行 R01/R02 参数校验并透传租户 ID |
-| `TodoService` / `TodoServiceImpl` | 业务服务，校验租户信息（R04）、组装实体、持久化、转换出参（R03） |
+| `TodoService` / `TodoServiceImpl` | 业务服务，校验租户信息（R05）、组装实体、持久化、转换出参（R04） |
 | `TodoItemMapper` / `TodoItemMapper.xml` | 数据访问，`saveTodoItem` 新增记录并回填自增主键 |
 | `TodoItemDO` | 数据对象，对应表 `todo_item` |
 | `TodoItemDTO` | 出参对象：`id` / `name` / `description` / `gmtCreate` |
@@ -25,7 +25,7 @@
 
 - 向下依赖：`dao`（MyBatis + MySQL，表 `todo_item`）
 - 向下依赖：`common`（错误码、异常、统一出参）、`model`（请求/传输对象）
-- 外部依赖：统一认证拦截器提供的登录上下文（租户 ID，系分假设 A01，本期以请求头 `X-Tenant-Id` 透传）
+- 外部依赖：统一认证拦截器提供的登录上下文（租户 ID，系分假设 A01，本期以请求头 `X-Tenant-Id` 透传；该请求头仅用于内部联调过渡，接入统一认证拦截器改写租户上下文前不得扩展查询/更新/删除接口）
 - 不得依赖：其他业务模块（当前不存在）
 
 ## API 接口列表
@@ -33,6 +33,8 @@
 | 编号 | 接口名称 | 方法 | 路径 | 入参 | 出参 |
 |------|----------|------|------|------|------|
 | W01 | 新增待办事项 | POST | `/api/todo` | Body：`name`（必填，≤200）、`description`（选填，≤2000）；Header：`X-Tenant-Id`（租户 ID） | `ApiResponse<TodoItemDTO>` |
+
+> 说明：`X-Tenant-Id` 为内部联调过渡期透传请求头，非最终认证方案；查询/更新/删除类接口上线前必须接入统一认证拦截器，由服务端登录上下文写入租户 ID。
 
 请求示例：
 
