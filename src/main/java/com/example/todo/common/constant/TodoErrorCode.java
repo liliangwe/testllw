@@ -14,10 +14,10 @@ public final class TodoErrorCode {
     public static final String SUCCESS = "SUCCESS";
 
     /** 参数校验失败：事项名称为空或超长 */
-    public static final String PARAM_NAME_INVALID = "TODO_001";
+    public static final String NAME_INVALID = "TODO_001";
 
     /** 参数校验失败：描述内容超长 */
-    public static final String PARAM_DESCRIPTION_INVALID = "TODO_002";
+    public static final String DESCRIPTION_INVALID = "TODO_002";
 
     /** 获取租户信息失败 */
     public static final String TENANT_INFO_MISSING = "TODO_003";

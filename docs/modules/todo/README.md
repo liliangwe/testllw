@@ -98,12 +98,11 @@
 | R01 | 事项名称不能为空 | `CreateTodoRequest`（`@NotBlank`） |
 | R02 | 事项名称长度 ≤ 200 字符 | `CreateTodoRequest`（`@Size`） |
 | R03 | 事项描述长度 ≤ 2000 字符 | `CreateTodoRequest`（`@Size`） |
-| R04 | 创建成功后返回完整的待办事项信息 | `TodoServiceImpl.convertToDTO` |
-| R05 | 租户 ID 必须来自登录上下文，缺失时返回 TODO_003 | `TodoServiceImpl.createTodo` |
+| R04 | 租户 ID 必须来自登录上下文，缺失时返回 TODO_003 | `TodoServiceImpl.createTodo` |
+| R05 | 创建成功后返回完整的待办事项信息 | `TodoServiceImpl.convertToDTO` |
 
 ## 实现偏差记录
 
 | 偏差项 | 系分方案 | 实现 | 原因 |
 |--------|----------|------|------|
-| Service 方法签名 | `TodoItemDTO createTodo(CreateTodoRequest request)` | `TodoItemDTO createTodo(CreateTodoRequest request, String tenantId)` | 本期不实现认证（系分假设 A01），租户 ID 由 Web 层从登录上下文（当前以请求头 `X-Tenant-Id` 透传）解析后传入，Service 层不依赖 Web 上下文 |
 | 错误码格式 | `TODO_{SEQ}`（系分 5. 功能模块设计） | 同系分 | 系分为本项目已验证契约，优先于通用规范中的 `A0001/B0001` 五位格式 |
